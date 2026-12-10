@@ -124,9 +124,9 @@ hr{border:0;border-top:1px solid var(--rule);margin:0}
 <hr>
 <section class="band">
 <div class="wrap steps">
-<div><h3>1. Predict the price</h3><p>A win-rate curve says how often a bid at each price wins. Each supply segment gets its own small curve, refreshed hourly, because prices are local.</p></div>
-<div><h3>2. Invert it</h3><p>Read the curve backwards: the lowest bid that reaches the target win rate, plus a margin that grows with uncertainty. Never above the advertiser's max.</p></div>
-<div><h3>3. Fall back when unsure</h3><p>When the confidence band is wide, bid the max. Delivery comes first; savings are only taken once the model has earned trust.</p></div>
+<div><h3>1. Predict the price</h3><p>A win-rate curve says how often a bid at each price wins. Ideally you would estimate it for each kind of supply and keep it fresh, because prices change with where and when you buy.</p></div>
+<div><h3>2. Invert it</h3><p>Read the curve backwards: the lowest bid that reaches the target win rate, plus a margin that grows with uncertainty. Never above the user's bid.</p></div>
+<div><h3>3. Fall back when unsure</h3><p>When the confidence band is wide, bid the user's bid. Delivery comes first; savings are only taken once the model has earned trust.</p></div>
 </div>
 <p class="note wrap" style="margin-top:18px">How the learning works: any method that updates a price estimate along with its uncertainty fits here. This demo uses a Kalman filter. Bayesian updating, Thompson sampling, a contextual bandit or a win-rate model retrained every hour would all work too.</p>
 </section>
