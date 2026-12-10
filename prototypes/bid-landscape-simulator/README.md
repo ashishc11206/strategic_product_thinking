@@ -1,6 +1,6 @@
 # Bid Landscape Simulator
 
-Most programmatic bidders pay their max bid. This demo shows why you should only bid what it takes to win *enough* auctions, and how a bidder can learn that price safely when the market keeps moving.
+Most programmatic bidders pay the advertiser's bid, or the floor, to try to win impressions. This demo shows why you should only bid what it takes to win *enough* auctions, and how a bidder can learn that price safely when the market keeps moving.
 
 Open `index.html` in a browser. It is one self-contained file with no build step.
 
