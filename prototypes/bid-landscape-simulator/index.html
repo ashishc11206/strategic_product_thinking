@@ -105,7 +105,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:0}
 <div class="simhead">
 <div>
 <h2>Now let the market move</h2>
-<p class="lede">Real clearing prices drift every hour. The bidder can't see the true curve, so it learns it from its own wins and losses with a Kalman-style filter, and bids its max until it is confident.</p>
+<p class="lede">Real clearing prices drift every hour. The bidder can't see the true curve, so it learns from its own wins and losses, and bids the user's bid until it is confident in its estimate.</p>
 </div>
 <div class="seg"><button class="go" id="run">Run 24 hours</button><button id="rst">Reset</button></div>
 </div>
@@ -128,6 +128,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:0}
 <div><h3>2. Invert it</h3><p>Read the curve backwards: the lowest bid that reaches the target win rate, plus a margin that grows with uncertainty. Never above the advertiser's max.</p></div>
 <div><h3>3. Fall back when unsure</h3><p>When the confidence band is wide, bid the max. Delivery comes first; savings are only taken once the model has earned trust.</p></div>
 </div>
+<p class="note wrap" style="margin-top:18px">How the learning works: any method that updates a price estimate along with its uncertainty fits here. This demo uses a Kalman filter. Bayesian updating, Thompson sampling, a contextual bandit or a win-rate model retrained every hour would all work too.</p>
 </section>
 <script>
 {
