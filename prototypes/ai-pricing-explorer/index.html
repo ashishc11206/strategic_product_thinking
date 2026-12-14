@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Pricing Explorer</title>
+<meta name="claude:search" content="An interactive explorer comparing three ways to price an AI optimization feature: a flat platform fee, a fee on media spend, and a share of the savings it creates. Move sliders for spend, how much the AI saves and the fee terms, and see who comes out ahead, the customer or the vendor, as the AI performs better or worse. Styled like a precision instrument with an orange accent. Also known as outcome-based pricing or share-of-savings calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a business demo for product and ad-tech peers
+   IDEA a precision instrument: one scale of AI performance, three pricing needles reading off it
+   PICTURE two linked charts over the same axis: what the customer nets and what the vendor earns, for each pricing model
+   COLOUR aluminium ground, black ink, orange for share of savings, grey tones for the two conventional models
+   TYPE Geist 700 for figures and title, Geist 400 for text
+   LAYOUT title and readouts on top, the two charts side by side, controls under them; phone stacks everything */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9ba0a8);--rule:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--c2:light-dark(#111214,#eceef0);--c3:light-dark(#8a8f97,#7d828a);--neg:light-dark(rgba(17,18,20,.06),rgba(236,238,240,.07))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(22px,2.4vw,28px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:2px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.read{background:var(--panel);padding:12px 14px}
+.read b{display:block;font-size:clamp(22px,2.8vw,32px);line-height:1.05;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+.read.hot b{color:var(--acc)}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 14px 6px}
+.card p{font-size:14px;color:var(--mute);margin:0}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg .lab{font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:14px}
+.key s{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:4px;margin-right:6px;text-decoration:none}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px;margin-top:18px}
+.ctl label{display:block;font-size:14px;color:var(--mute)}
+.ctl label output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);margin-top:-9px;box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.group{grid-column:1/-1;font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:10px;margin-top:6px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+hr{border:0;border-top:1px solid var(--rule);margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.steps p{color:var(--mute);font-size:15px}
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mute);font-size:13px}
+tr.me td{font-weight:700}
+tr.me td:first-child{color:var(--acc)}
+@media(max-width:820px){.top,.charts,.steps{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:250px}table{font-size:13px}th,td{padding:8px 6px}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Price AI on what it saves</h1>
+<p class="lede">Three ways to charge for an AI optimization feature. Move the AI's performance and watch who comes out ahead. Only one model never leaves the customer worse off, and grows the vendor's revenue as the AI improves.</p>
+</div>
+<div class="reads" aria-live="polite">
+<div class="read hot"><b id="rKeep">–</b><span>Customer keeps per month (share of savings)</span></div>
+<div class="read hot"><b id="rVend">–</b><span>Vendor earns per month (share of savings)</span></div>
+<div class="read"><b id="rBe">–</b><span>Savings needed before a flat fee pays off</span></div>
+</div>
+</div>
+<div class="charts">
+<div class="card"><h3>What the customer nets</h3><p>Monthly savings minus the fee</p><div class="fig"><svg id="sC" role="img" aria-label="Customer net benefit by AI savings rate for each pricing model"></svg></div></div>
+<div class="card"><h3>What the vendor earns</h3><p>Monthly fee revenue</p><div class="fig"><svg id="sV" role="img" aria-label="Vendor revenue by AI savings rate for each pricing model"></svg></div></div>
+</div>
+<div class="key"><span><s style="background:var(--acc)"></s>Share of savings</span><span><s style="background:var(--c2)"></s>Flat platform fee</span><span><s style="background:var(--c3)"></s>Fee on media spend</span><span style="color:var(--mute)">Dashed line: the AI's savings rate you set</span></div>
+<div class="ctl">
+<div><label for="sp">Monthly media spend <output id="oSp"></output></label><input id="sp" type="range" min="0" max="100" value="45"></div>
+<div><label for="sr">AI savings rate this month <output id="oSr"></output></label><input id="sr" type="range" min="0" max="40" step="1" value="15"></div>
+<div><label for="sh">Vendor's share of savings <output id="oSh"></output></label><input id="sh" type="range" min="5" max="50" step="1" value="25"></div>
+<div class="group">Conventional pricing to compare against</div>
+<div><label for="ff">Flat platform fee per month <output id="oFf"></output></label><input id="ff" type="range" min="0" max="100" value="30"></div>
+<div><label for="pf">Fee on media spend <output id="oPf"></output></label><input id="pf" type="range" min="0" max="10" step="0.5" value="4"></div>
+</div>
+<div class="tbl"><table><thead><tr><th>Pricing model</th><th>Customer saves</th><th>Customer pays</th><th>Customer nets</th><th>Vendor earns</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note">Illustrative numbers only. Savings rate means how much less the customer pays for the same results because of the AI, measured against a holdout.</p>
+</div>
+</section>
+<hr>
+<section class="band">
+<div class="wrap steps">
+<div><h3>Prove the baseline</h3><p>Savings are only billable if the customer trusts what they would have paid without the AI. A small group that never gets the feature makes that number real.</p></div>
+<div><h3>Keep the customer ahead</h3><p>With a share below 50%, the customer keeps most of every dollar saved. In a bad month the fee shrinks with the savings, so the customer never pays for a miss.</p></div>
+<div><h3>Earn price increases</h3><p>Raise the share only alongside a visible jump in savings. Then the customer's net still goes up, and the price change reads as a fair trade, not a tax.</p></div>
+</div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const spendOf=v=>Math.round(Math.exp(Math.log(50000)+(Math.log(5e6)-Math.log(50000))*v/100)/10000)*10000;
+const flatOf=v=>Math.round(v*1000/1000)*1000;
+const k=v=>{const a=Math.abs(v),s=v<0?'-':'';return a>=1e6?s+'$'+(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?s+'$'+Math.round(a/1e3)+'K':s+'$'+Math.round(a)};
+const st=()=>{const sp=spendOf(+$('sp').value);return{sp,sr:$('sr').value/100,sh:$('sh').value/100,ff:flatOf(+$('ff').value),pf:$('pf').value/100}};
+const models=s=>[
+{id:'share',name:'Share of savings',col:'var(--acc)',fee:r=>s.sh*r*s.sp},
+{id:'flat',name:'Flat platform fee',col:'var(--c2)',fee:()=>s.ff},
+{id:'pct',name:'Fee on media spend',col:'var(--c3)',fee:()=>s.pf*s.sp}];
+function chart(svg,s,val){
+const W=svg.clientWidth,H=svg.clientHeight,sm=W<420,L=sm?46:56,R=sm?10:16,T=12,B=30;
+const ms=models(s),xs=[];for(let i=0;i<=40;i++)xs.push(i/100);
+const ys=ms.flatMap(m=>xs.map(x=>val(m,x)));
+let lo=Math.min(0,...ys),hi=Math.max(...ys,1);const pad=(hi-lo)*.06;lo-=lo<0?pad:0;hi+=pad;
+const X=x=>L+(W-L-R)*x/.4,Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+let g='';
+if(lo<0)g+=`<rect x="${L}" y="${Y(0)}" width="${W-L-R}" height="${Y(lo)-Y(0)}" fill="var(--neg)"/><text x="${W-R-6}" y="${Y(lo)-8}" text-anchor="end">Customer loses money</text>`;
+for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${k(v)}</text>`}
+if(lo<0)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.5"/>`;
+for(let t=0;t<=40;t+=sm?20:10)g+=`<text x="${X(t/100)}" y="${H-B+20}" text-anchor="middle">${t}%</text>`;
+g+=`<line x1="${X(s.sr)}" x2="${X(s.sr)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+for(const m of ms.slice().reverse()){const d=xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(val(m,x)).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${m.col}" stroke-width="${m.id==='share'?3.5:2.5}"/>`}
+for(const m of ms){g+=`<circle cx="${X(s.sr)}" cy="${Y(val(m,s.sr))}" r="${m.id==='share'?6:5}" fill="${m.col}" stroke="var(--panel)" stroke-width="2"/>`}
+svg.innerHTML=g;
+}
+function draw(){
+const s=st(),ms=models(s),sav=s.sr*s.sp;
+$('oSp').textContent=k(s.sp);$('oSr').textContent=Math.round(s.sr*100)+'%';$('oSh').textContent=Math.round(s.sh*100)+'%';$('oFf').textContent=k(s.ff);$('oPf').textContent=(s.pf*100).toFixed(1).replace('.0','')+'%';
+$('rKeep').textContent=k(sav-ms[0].fee(s.sr));$('rVend').textContent=k(ms[0].fee(s.sr));
+const be=s.sp>0?s.ff/s.sp:0;$('rBe').textContent=be>.4?'Over 40%':Math.max(0,Math.round(be*1000)/10)+'%';
+chart($('sC'),s,(m,x)=>x*s.sp-m.fee(x));
+chart($('sV'),s,(m,x)=>m.fee(x));
+$('tb').innerHTML=ms.map(m=>{const f=m.fee(s.sr);return`<tr class="${m.id==='share'?'me':''}"><td>${m.name}</td><td>${k(sav)}</td><td>${k(f)}</td><td>${k(sav-f)}</td><td>${k(f)}</td></tr>`}).join('');
+}
+for(const id of['sp','sr','sh','ff','pf'])$(id).addEventListener('input',draw);
+const roC=new ResizeObserver(draw);roC.observe($('sC'));
+draw();
+}
+</script>
+</body>
+</html>
