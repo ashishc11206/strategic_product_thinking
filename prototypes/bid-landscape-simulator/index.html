@@ -27,9 +27,9 @@ h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.02em;margin
 p{margin:0 0 12px;max-width:68ch}
 .lede{color:var(--mute);font-size:17px}
 .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
-.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:2px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
 .read{background:var(--panel);padding:12px 14px}
-.read b{display:block;font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read b{display:block;font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .read span{font-size:13px;color:var(--mute)}
 .read.hot b{color:var(--acc)}
 .fig{position:relative;min-height:380px;margin-top:22px;background:var(--panel);border:1px solid var(--rule);border-radius:12px}
@@ -37,7 +37,11 @@ p{margin:0 0 12px;max-width:68ch}
 svg text{font:13px Geist,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 svg .lab{fill:var(--ink);font-weight:500}
 svg .acc{fill:var(--acc);font-weight:700}
-.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:18px 28px;margin-top:18px;align-items:end}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin-top:18px;align-items:start}
+.ctl>div:last-child{grid-column:1/-1;order:-1;max-width:520px}
+#seg{flex-wrap:nowrap;gap:0;border:1px solid var(--ink);border-radius:8px;overflow:hidden;height:44px}
+#seg button{flex:1 1 0;border:0;border-radius:0;min-height:42px;padding:0 8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seg button+button{border-left:1px solid var(--ink)}
 .ctl label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
 .ctl label output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none;margin:0}
@@ -70,9 +74,10 @@ hr{border:0;border-top:1px solid var(--rule);margin:0}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .steps h3{font-size:17px;margin:0 0 6px}
 .steps p{color:var(--mute);font-size:15px}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.fig{min-height:300px}.hours{height:80px;gap:2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.reads{grid-template-columns:minmax(0,1fr)}.read{display:flex;align-items:baseline;gap:12px}.read b{flex:none;min-width:5.5em}}
 </style>
 </head>
 <body>
@@ -132,7 +137,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:0}
 </section>
 <script>
 {
-const P={ctv:{name:'CTV',m:28,s:.16,lo:18,hi:60},disp:{name:'Open-web display',m:1.8,s:.32,lo:.8,hi:5},app:{name:'Mobile app',m:3.4,s:.26,lo:1.4,hi:8}};
+const P={ctv:{name:'CTV',m:28,s:.16,lo:18,hi:60},disp:{name:'Display',m:1.8,s:.32,lo:.8,hi:5},app:{name:'Mobile app',m:3.4,s:.26,lo:1.4,hi:8}};
 let key='ctv';
 const $=id=>document.getElementById(id);
 const sig=z=>1/(1+Math.exp(-z));
